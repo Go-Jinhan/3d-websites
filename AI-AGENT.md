@@ -55,8 +55,14 @@ src/
    {
      id: 'your-id',
      title: 'YOUR TITLE',
-     tagline: '한 줄 설명',
+     titleKo: '한글 제목',
+     tagline: 'English one-liner',
+     taglineKo: '한 줄 한글 설명',
      description: '카드 본문에 들어갈 긴 설명',
+     prompt: {
+       en: 'The original English prompt used to build this site...',
+       ko: '이 사이트를 만든 프롬프트의 한글 번역...',
+     },
      path: '/sites/your-id',
      accent: 'linear-gradient(135deg, #..., #...)',
      tags: ['Three.js', 'R3F', ...],
@@ -69,26 +75,21 @@ src/
 
 ## 랜딩 페이지 테마
 
-랜딩(`pages/Landing.tsx`)은 우상단 점 토글로 **9가지 테마**를 즉시 전환한다.
-정의는 `data/landingThemes.ts`에 있으며, 테마 전환 시 본문 배경과 **파비콘이 동적으로** 바뀐다.
+랜딩(`pages/Landing.tsx`)은 **Vaporwave 테마로 고정**되어 있다 (베이퍼웨이브: 퍼플 +
+핑크/시안 선셋, 퍼스펙티브 그리드 바닥, 한·영 혼용 타이포). 테마 값은
+`data/landingThemes.ts`의 `vaporwave` 항목에서 가져온다.
 
-고급 세트:
-- **Luxury** (기본): 딥 블랙 + 샴페인 골드, 우아한 세리프
-- **Minimal**: 아이보리 + 차콜, 절제된 라이트
-- **Mono**: 블랙 + 실버, 무채색
+- 본문 배경·파비콘은 마운트 시 테마 값으로 설정 (`public/favicon.svg`는 골드 다이아몬드 기본값).
+- **한글 폰트**: Black Han Sans(대형 디스플레이) + Noto Sans KR(본문).
+  라틴은 Space Grotesk(헤드라인) + Poppins(본문).
+- 사이트 **카드를 호버하면** 그 사이트의 제작 프롬프트가 **영문 원본 + 한글 번역**으로 표시된다.
+  프롬프트 데이터는 `data/sites.ts`의 각 사이트 `prompt: { en, ko }` 필드에 있다.
+- `landingThemes.ts`에는 다른 8개 테마(Luxury/Minimal/Mono/Neon/Brutal/Pop/Earth/Terminal)도
+  보존되어 있다. 테마를 바꾸려면 Landing 상단의 `find((t) => t.id === '...')`를 수정.
 
-그 외 무드:
-- **Neon**: 블랙 + 사이안/퍼플, 사이버 (Space Grotesk + Space Mono)
-- **Vapor**: 퍼플 + 핑크/시안 베이퍼웨이브
-- **Brutal**: 흰 배경 + 검정 각진 보더 + 레드, 모노스페이스
-- **Pop**: 크림 + 핑크/블루, 둥근 Poppins
-- **Earth**: 다크 어스톤 + 세이지/테라코타
-- **Terminal**: 블랙 + 그린 모노스페이스 (해커 콘솔)
-
-테마 토큰: 색 외에 `radius`(모서리), `headingItalic`, `headingUpper`, `fontHeading/Body`로 무드를 차별화.
-폰트는 `index.html`에서 Google Fonts 로드 (Cormorant Garamond · Inter · Space Grotesk · Space Mono · Poppins).
-파비콘은 와이어프레임 다이아몬드(3D + 보석 모티프), 기본값은 `public/favicon.svg`(골드).
-새 테마를 추가하려면 `landingThemes` 배열에 항목만 추가하면 토글에 자동 반영된다.
+### 새 사이트의 한글/프롬프트 필드 (필수)
+`data/sites.ts`의 `SiteMeta`는 다음 한글·프롬프트 필드를 요구한다:
+`titleKo`, `taglineKo`, `prompt: { en, ko }`. 새 사이트 추가 시 반드시 채운다.
 
 ## 코딩 규칙 / 주의사항
 
