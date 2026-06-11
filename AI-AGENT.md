@@ -69,15 +69,26 @@ src/
 
 ## 랜딩 페이지 테마
 
-랜딩(`pages/Landing.tsx`)은 우상단 토글로 **3가지 고급 테마**를 즉시 전환한다.
+랜딩(`pages/Landing.tsx`)은 우상단 점 토글로 **9가지 테마**를 즉시 전환한다.
 정의는 `data/landingThemes.ts`에 있으며, 테마 전환 시 본문 배경과 **파비콘이 동적으로** 바뀐다.
 
+고급 세트:
 - **Luxury** (기본): 딥 블랙 + 샴페인 골드, 우아한 세리프
 - **Minimal**: 아이보리 + 차콜, 절제된 라이트
 - **Mono**: 블랙 + 실버, 무채색
 
-폰트는 `index.html`에서 Google Fonts로 로드 (Cormorant Garamond 세리프 + Inter 산세리프).
+그 외 무드:
+- **Neon**: 블랙 + 사이안/퍼플, 사이버 (Space Grotesk + Space Mono)
+- **Vapor**: 퍼플 + 핑크/시안 베이퍼웨이브
+- **Brutal**: 흰 배경 + 검정 각진 보더 + 레드, 모노스페이스
+- **Pop**: 크림 + 핑크/블루, 둥근 Poppins
+- **Earth**: 다크 어스톤 + 세이지/테라코타
+- **Terminal**: 블랙 + 그린 모노스페이스 (해커 콘솔)
+
+테마 토큰: 색 외에 `radius`(모서리), `headingItalic`, `headingUpper`, `fontHeading/Body`로 무드를 차별화.
+폰트는 `index.html`에서 Google Fonts 로드 (Cormorant Garamond · Inter · Space Grotesk · Space Mono · Poppins).
 파비콘은 와이어프레임 다이아몬드(3D + 보석 모티프), 기본값은 `public/favicon.svg`(골드).
+새 테마를 추가하려면 `landingThemes` 배열에 항목만 추가하면 토글에 자동 반영된다.
 
 ## 코딩 규칙 / 주의사항
 

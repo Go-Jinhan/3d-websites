@@ -22,7 +22,7 @@ function SiteCard({
     <motion.div
       initial={{ opacity: 0, y: 40 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.12 * index + 0.35, duration: 0.9, ease }}
+      transition={{ delay: 0.1 * index + 0.3, duration: 0.85, ease }}
     >
       <Link
         to={site.path}
@@ -31,14 +31,15 @@ function SiteCard({
         onMouseLeave={() => setHover(false)}
       >
         <div
-          className="relative rounded-sm overflow-hidden h-full transition-all duration-500"
+          className="relative overflow-hidden h-full transition-all duration-500"
           style={{
             background: theme.cardBg,
             backdropFilter: 'blur(12px)',
             border: `1px solid ${hover ? theme.cardHoverBorder : theme.cardBorder}`,
+            borderRadius: theme.radius,
           }}
         >
-          {/* preview banner — keeps each site's own accent, framed elegantly */}
+          {/* preview banner — keeps each site's own accent, framed by the theme */}
           <div className="relative h-44 overflow-hidden" style={{ background: site.accent }}>
             <div
               className="absolute inset-0 opacity-40 mix-blend-soft-light"
@@ -47,10 +48,9 @@ function SiteCard({
                   'radial-gradient(circle at 30% 30%, rgba(255,255,255,0.5), transparent 45%), radial-gradient(circle at 75% 75%, rgba(0,0,0,0.5), transparent 55%)',
               }}
             />
-            {/* thin inner frame */}
             <div
-              className="absolute inset-3 rounded-sm pointer-events-none"
-              style={{ border: '1px solid rgba(255,255,255,0.18)' }}
+              className="absolute inset-3 pointer-events-none"
+              style={{ border: '1px solid rgba(255,255,255,0.18)', borderRadius: theme.radius }}
             />
             <div
               className="absolute inset-0 flex items-center justify-center transition-opacity duration-500"
@@ -123,30 +123,42 @@ function ThemeToggle({
 }) {
   return (
     <div
-      className="fixed top-6 right-6 z-30 flex items-center gap-1 rounded-full px-1.5 py-1.5"
+      className="fixed top-5 right-5 z-30 flex items-center gap-3 px-4 py-2.5"
       style={{
         background: theme.cardBg,
         backdropFilter: 'blur(12px)',
         border: `1px solid ${theme.hairline}`,
+        borderRadius: theme.radius === '0px' ? '0px' : '999px',
       }}
     >
-      {landingThemes.map((t, i) => {
-        const active = i === current
-        return (
-          <button
-            key={t.id}
-            onClick={() => setIndex(i)}
-            className="px-3 py-1.5 rounded-full text-[10px] tracking-[0.2em] uppercase transition-all duration-300"
-            style={{
-              fontFamily: theme.fontBody,
-              color: active ? theme.pageBg : theme.muted,
-              background: active ? theme.accent : 'transparent',
-            }}
-          >
-            {t.label}
-          </button>
-        )
-      })}
+      <span
+        className="text-[10px] tracking-[0.25em] uppercase text-right"
+        style={{ color: theme.accent, fontFamily: theme.fontBody, minWidth: 62 }}
+      >
+        {theme.label}
+      </span>
+      <span className="w-px h-3.5" style={{ background: theme.hairline }} />
+      <div className="flex items-center gap-2">
+        {landingThemes.map((t, i) => {
+          const active = i === current
+          return (
+            <button
+              key={t.id}
+              onClick={() => setIndex(i)}
+              title={t.label}
+              aria-label={t.label}
+              className="rounded-full transition-all duration-300 hover:scale-125"
+              style={{
+                width: active ? 11 : 8,
+                height: active ? 11 : 8,
+                background: t.dot,
+                boxShadow: active ? `0 0 0 2px ${theme.pageBg}, 0 0 0 3px ${t.dot}` : 'none',
+                opacity: active ? 1 : 0.45,
+              }}
+            />
+          )
+        })}
+      </div>
     </div>
   )
 }
@@ -154,6 +166,7 @@ function ThemeToggle({
 export default function Landing() {
   const [index, setIndex] = useState(0)
   const theme = landingThemes[index]
+  const upper = theme.headingUpper ? 'uppercase' : 'none'
 
   // Sync body background + favicon to the active theme.
   useEffect(() => {
@@ -184,10 +197,7 @@ export default function Landing() {
           className="mb-20"
         >
           <div className="flex items-center gap-3 mb-8">
-            <span
-              className="inline-block w-6 h-px"
-              style={{ background: theme.accent }}
-            />
+            <span className="inline-block w-6 h-px" style={{ background: theme.accent }} />
             <span
               className="text-[10px] tracking-[0.55em] uppercase"
               style={{ color: theme.accent, fontFamily: theme.fontBody }}
@@ -196,19 +206,16 @@ export default function Landing() {
             </span>
           </div>
 
-          <h1
-            className="leading-[0.95] mb-8"
-            style={{ fontFamily: theme.fontHeading }}
-          >
+          <h1 className="leading-[0.95] mb-8" style={{ fontFamily: theme.fontHeading }}>
             <span
-              className="block text-[clamp(3rem,9vw,6.5rem)] italic"
-              style={{ color: theme.heading, fontWeight: 400 }}
+              className={`block text-[clamp(3rem,9vw,6.5rem)] ${theme.headingItalic ? 'italic' : ''}`}
+              style={{ color: theme.heading, fontWeight: 400, textTransform: upper }}
             >
               Experiments in
             </span>
             <span
               className="block text-[clamp(3rem,9vw,6.5rem)]"
-              style={{ color: theme.accent, fontWeight: 600, letterSpacing: '0.01em' }}
+              style={{ color: theme.accent, fontWeight: 600, letterSpacing: '0.01em', textTransform: upper }}
             >
               Immersive 3D
             </span>
@@ -227,9 +234,7 @@ export default function Landing() {
             style={{ color: theme.muted, fontFamily: theme.fontBody }}
           >
             <span>
-              <span style={{ color: theme.accent }}>
-                {String(sites.length).padStart(2, '0')}
-              </span>{' '}
+              <span style={{ color: theme.accent }}>{String(sites.length).padStart(2, '0')}</span>{' '}
               {sites.length === 1 ? 'Experience' : 'Experiences'}
             </span>
             <span style={{ color: theme.hairline }}>—</span>
@@ -247,14 +252,11 @@ export default function Landing() {
           <motion.div
             initial={{ opacity: 0, y: 40 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.12 * sites.length + 0.35, duration: 0.9, ease }}
-            className="rounded-sm flex flex-col items-center justify-center min-h-[22rem] text-center p-6"
-            style={{ border: `1px dashed ${theme.hairline}` }}
+            transition={{ delay: 0.1 * sites.length + 0.3, duration: 0.85, ease }}
+            className="flex flex-col items-center justify-center min-h-[22rem] text-center p-6"
+            style={{ border: `1px dashed ${theme.hairline}`, borderRadius: theme.radius }}
           >
-            <div
-              className="text-2xl mb-3"
-              style={{ color: theme.muted, fontFamily: theme.fontHeading }}
-            >
+            <div className="text-2xl mb-3" style={{ color: theme.muted, fontFamily: theme.fontHeading }}>
               +
             </div>
             <p
@@ -275,11 +277,7 @@ export default function Landing() {
         {/* footer */}
         <footer
           className="mt-24 pt-8 flex items-center justify-between text-[10px] tracking-[0.3em] uppercase"
-          style={{
-            borderTop: `1px solid ${theme.hairline}`,
-            color: theme.muted,
-            fontFamily: theme.fontBody,
-          }}
+          style={{ borderTop: `1px solid ${theme.hairline}`, color: theme.muted, fontFamily: theme.fontBody }}
         >
           <span style={{ fontFamily: theme.fontHeading, fontSize: '13px', letterSpacing: '0.15em' }}>
             3D Web Lab
