@@ -1,0 +1,27 @@
+@import "tailwindcss";
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: auto;
+}
+
+body,
+#root {
+  width: 100%;
+  background: #00000a;
+  color: #fff;
+  overflow-x: hidden;
+}
+
+/* Hide scrollbar but keep functionality */
+body {
+  scrollbar-width: none;
+}
+body::-webkit-scrollbar {
+  display: none;
+}
