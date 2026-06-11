@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import {
   motion,
@@ -18,6 +18,41 @@ const theme = landingThemes.find((t) => t.id === 'vaporwave') as LandingTheme
 
 const KO_DISPLAY = "'Black Han Sans', 'Noto Sans KR', sans-serif"
 const KO_SANS = "'Noto Sans KR', sans-serif"
+
+// ─────────────────── Click burst (particles + shockwave) ───────────────────
+const BURST_N = 16
+
+function Burst({ x, y }: { x: number; y: number }) {
+  return (
+    <div className="fixed z-50 pointer-events-none" style={{ left: x, top: y }}>
+      {/* shockwave ring */}
+      <motion.span
+        className="absolute rounded-full"
+        style={{ width: 10, height: 10, marginLeft: -5, marginTop: -5, border: '2px solid #ff71ce' }}
+        initial={{ scale: 0, opacity: 0.85 }}
+        animate={{ scale: 9, opacity: 0 }}
+        transition={{ duration: 0.55, ease: 'easeOut' }}
+      />
+      {/* particles */}
+      {Array.from({ length: BURST_N }).map((_, i) => {
+        const angle = (i / BURST_N) * Math.PI * 2
+        const dist = 46 + (i % 4) * 16
+        const size = 5 + (i % 3) * 2
+        const color = i % 2 ? '#ff71ce' : '#01cdfe'
+        return (
+          <motion.span
+            key={i}
+            className="absolute rounded-full"
+            style={{ width: size, height: size, marginLeft: -size / 2, marginTop: -size / 2, background: color }}
+            initial={{ x: 0, y: 0, opacity: 1, scale: 1 }}
+            animate={{ x: Math.cos(angle) * dist, y: Math.sin(angle) * dist, opacity: 0, scale: 0.2 }}
+            transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+          />
+        )
+      })}
+    </div>
+  )
+}
 
 // ─────────────────── Cursor glow that trails the pointer ───────────────────
 function CursorGlow({
@@ -225,6 +260,8 @@ export default function Landing() {
   const nx = useMotionValue(0)
   const ny = useMotionValue(0)
   const [pressed, setPressed] = useState(false)
+  const [bursts, setBursts] = useState<{ id: number; x: number; y: number }[]>([])
+  const burstId = useRef(0)
 
   useEffect(() => {
     document.body.style.background = theme.pageBg
@@ -237,7 +274,12 @@ export default function Landing() {
       nx.set((e.clientX / window.innerWidth - 0.5) * 2)
       ny.set((e.clientY / window.innerHeight - 0.5) * 2)
     }
-    const down = () => setPressed(true)
+    const down = (e: MouseEvent) => {
+      setPressed(true)
+      const id = burstId.current++
+      setBursts((b) => [...b, { id, x: e.clientX, y: e.clientY }])
+      window.setTimeout(() => setBursts((b) => b.filter((it) => it.id !== id)), 700)
+    }
     const up = () => setPressed(false)
     window.addEventListener('mousemove', onMove)
     window.addEventListener('mousedown', down)
@@ -254,6 +296,9 @@ export default function Landing() {
     <div className="relative min-h-screen w-full overflow-x-hidden" style={{ background: theme.pageBg }}>
       <VaporBackground nx={nx} ny={ny} />
       <CursorGlow x={px} y={py} pressed={pressed} />
+      {bursts.map((b) => (
+        <Burst key={b.id} x={b.x} y={b.y} />
+      ))}
 
       <div className="relative z-10 max-w-6xl mx-auto px-8 py-12">
         {/* top bar */}
