@@ -30,7 +30,8 @@ src/
 ├── main.tsx                # BrowserRouter 진입점
 ├── index.css               # Tailwind import + 전역 리셋
 ├── data/
-│   └── sites.ts            # ★ 사이트 레지스트리 (단일 소스 오브 트루스)
+│   ├── sites.ts            # ★ 사이트 레지스트리 (단일 소스 오브 트루스)
+│   └── landingThemes.ts    # 랜딩 페이지 고급 테마 3종 (Luxury/Minimal/Mono)
 ├── pages/
 │   └── Landing.tsx         # 갤러리(랜딩) 페이지 — sites 레지스트리를 .map()
 ├── lib/
@@ -65,6 +66,18 @@ src/
    ```
    → **라우트와 랜딩 갤러리 카드가 자동으로 생성된다.** App.tsx를 수정할 필요 없음.
 6. 이 `AI-AGENT.md`의 "현재 사이트 목록" 표에 한 줄 추가
+
+## 랜딩 페이지 테마
+
+랜딩(`pages/Landing.tsx`)은 우상단 토글로 **3가지 고급 테마**를 즉시 전환한다.
+정의는 `data/landingThemes.ts`에 있으며, 테마 전환 시 본문 배경과 **파비콘이 동적으로** 바뀐다.
+
+- **Luxury** (기본): 딥 블랙 + 샴페인 골드, 우아한 세리프
+- **Minimal**: 아이보리 + 차콜, 절제된 라이트
+- **Mono**: 블랙 + 실버, 무채색
+
+폰트는 `index.html`에서 Google Fonts로 로드 (Cormorant Garamond 세리프 + Inter 산세리프).
+파비콘은 와이어프레임 다이아몬드(3D + 보석 모티프), 기본값은 `public/favicon.svg`(골드).
 
 ## 코딩 규칙 / 주의사항
 
