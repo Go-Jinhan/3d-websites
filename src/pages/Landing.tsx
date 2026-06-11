@@ -19,34 +19,86 @@ const theme = landingThemes.find((t) => t.id === 'vaporwave') as LandingTheme
 const KO_DISPLAY = "'Black Han Sans', 'Noto Sans KR', sans-serif"
 const KO_SANS = "'Noto Sans KR', sans-serif"
 
-// ─────────────────── Click burst (particles + shockwave) ───────────────────
-const BURST_N = 16
+// ─────────────────── Click burst (firework) ───────────────────
+const BURST_MAIN = 30
+const BURST_SPARK = 20
+const BURST_COLORS = ['#ff71ce', '#01cdfe', '#fffb96', '#ff8e7a', '#b967ff', '#ffffff']
 
 function Burst({ x, y }: { x: number; y: number }) {
   return (
     <div className="fixed z-50 pointer-events-none" style={{ left: x, top: y }}>
-      {/* shockwave ring */}
+      {/* central flash */}
+      <motion.span
+        className="absolute rounded-full"
+        style={{
+          width: 26,
+          height: 26,
+          marginLeft: -13,
+          marginTop: -13,
+          background: 'radial-gradient(circle, #ffffff, #ff71ce 55%, transparent 75%)',
+        }}
+        initial={{ scale: 0, opacity: 1 }}
+        animate={{ scale: 3.2, opacity: 0 }}
+        transition={{ duration: 0.4, ease: 'easeOut' }}
+      />
+
+      {/* double shockwave */}
       <motion.span
         className="absolute rounded-full"
         style={{ width: 10, height: 10, marginLeft: -5, marginTop: -5, border: '2px solid #ff71ce' }}
-        initial={{ scale: 0, opacity: 0.85 }}
-        animate={{ scale: 9, opacity: 0 }}
-        transition={{ duration: 0.55, ease: 'easeOut' }}
+        initial={{ scale: 0, opacity: 0.9 }}
+        animate={{ scale: 11, opacity: 0 }}
+        transition={{ duration: 0.6, ease: 'easeOut' }}
       />
-      {/* particles */}
-      {Array.from({ length: BURST_N }).map((_, i) => {
-        const angle = (i / BURST_N) * Math.PI * 2
-        const dist = 46 + (i % 4) * 16
-        const size = 5 + (i % 3) * 2
-        const color = i % 2 ? '#ff71ce' : '#01cdfe'
+      <motion.span
+        className="absolute rounded-full"
+        style={{ width: 10, height: 10, marginLeft: -5, marginTop: -5, border: '1.5px solid #01cdfe' }}
+        initial={{ scale: 0, opacity: 0.7 }}
+        animate={{ scale: 8, opacity: 0 }}
+        transition={{ duration: 0.55, ease: 'easeOut', delay: 0.08 }}
+      />
+
+      {/* main particles — radial blast with gravity fall */}
+      {Array.from({ length: BURST_MAIN }).map((_, i) => {
+        const angle = (i / BURST_MAIN) * Math.PI * 2 + (i % 3) * 0.08
+        const dist = 64 + (i % 6) * 20
+        const grav = 36 + (i % 4) * 16
+        const size = 4 + (i % 4) * 2
+        const color = BURST_COLORS[i % BURST_COLORS.length]
+        const dx = Math.cos(angle) * dist
+        const dy = Math.sin(angle) * dist
         return (
           <motion.span
-            key={i}
+            key={`m${i}`}
             className="absolute rounded-full"
-            style={{ width: size, height: size, marginLeft: -size / 2, marginTop: -size / 2, background: color }}
+            style={{
+              width: size,
+              height: size,
+              marginLeft: -size / 2,
+              marginTop: -size / 2,
+              background: color,
+              boxShadow: `0 0 8px ${color}`,
+            }}
             initial={{ x: 0, y: 0, opacity: 1, scale: 1 }}
-            animate={{ x: Math.cos(angle) * dist, y: Math.sin(angle) * dist, opacity: 0, scale: 0.2 }}
-            transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+            animate={{ x: [0, dx, dx], y: [0, dy, dy + grav], opacity: [1, 1, 0], scale: [1, 0.9, 0.2] }}
+            transition={{ duration: 1, times: [0, 0.6, 1], ease: 'easeOut' }}
+          />
+        )
+      })}
+
+      {/* fast inner sparks */}
+      {Array.from({ length: BURST_SPARK }).map((_, i) => {
+        const angle = (i / BURST_SPARK) * Math.PI * 2 + 0.25
+        const dist = 26 + (i % 5) * 22
+        const color = BURST_COLORS[(i + 2) % BURST_COLORS.length]
+        return (
+          <motion.span
+            key={`s${i}`}
+            className="absolute rounded-full"
+            style={{ width: 3, height: 3, marginLeft: -1.5, marginTop: -1.5, background: color, boxShadow: `0 0 5px ${color}` }}
+            initial={{ x: 0, y: 0, opacity: 1, scale: 1 }}
+            animate={{ x: Math.cos(angle) * dist, y: Math.sin(angle) * dist, opacity: [1, 1, 0], scale: 0.2 }}
+            transition={{ duration: 0.5, times: [0, 0.7, 1], ease: 'easeOut' }}
           />
         )
       })}
@@ -125,6 +177,15 @@ function VaporBackground({ nx, ny }: { nx: MotionValue<number>; ny: MotionValue<
 // ─────────────────────────── Site card (tilts) ───────────────────────────
 function SiteCard({ site, index }: { site: (typeof sites)[number]; index: number }) {
   const [hover, setHover] = useState(false)
+  const [copied, setCopied] = useState(false)
+
+  const copyPrompt = (e: React.MouseEvent) => {
+    e.preventDefault()
+    e.stopPropagation()
+    navigator.clipboard.writeText(`${site.prompt.en}\n\n[한글]\n${site.prompt.ko}`)
+    setCopied(true)
+    window.setTimeout(() => setCopied(false), 1800)
+  }
 
   const rx = useMotionValue(0)
   const ry = useMotionValue(0)
@@ -181,27 +242,17 @@ function SiteCard({ site, index }: { site: (typeof sites)[number]; index: number
               className="absolute inset-3 pointer-events-none"
               style={{ border: '1px solid rgba(255,255,255,0.2)', borderRadius: theme.radius }}
             />
-            {/* prompt overlay */}
+            {/* hover hint */}
             <div
-              className="absolute inset-0 flex flex-col p-4 overflow-y-auto transition-opacity duration-500"
-              style={{ background: 'rgba(18, 7, 38, 0.95)', opacity: hover ? 1 : 0 }}
+              className="absolute inset-0 flex items-center justify-center transition-opacity duration-500"
+              style={{ background: 'rgba(18, 7, 38, 0.4)', opacity: hover ? 1 : 0 }}
             >
-              <div
-                className="text-[9px] tracking-[0.4em] uppercase mb-2 shrink-0"
-                style={{ color: theme.accent, fontFamily: theme.fontBody }}
+              <span
+                className="text-sm tracking-[0.4em] uppercase text-white/90"
+                style={{ fontFamily: theme.fontHeading, fontWeight: 700 }}
               >
-                Prompt · 프롬프트
-              </div>
-              <p
-                className="text-[10.5px] leading-relaxed mb-2.5"
-                style={{ color: '#e8d5f5', fontFamily: theme.fontBody }}
-              >
-                “{site.prompt.en}”
-              </p>
-              <div className="h-px w-full mb-2.5 shrink-0" style={{ background: 'rgba(255,113,206,0.3)' }} />
-              <p className="text-[10.5px] leading-relaxed" style={{ color: '#c9a8e6', fontFamily: KO_SANS }}>
-                {site.prompt.ko}
-              </p>
+                Enter →
+              </span>
             </div>
           </div>
 
@@ -225,7 +276,7 @@ function SiteCard({ site, index }: { site: (typeof sites)[number]; index: number
             <p className="text-[12px] leading-relaxed mb-4" style={{ color: theme.cardMuted, fontFamily: KO_SANS }}>
               {site.taglineKo}
             </p>
-            <div className="flex flex-wrap gap-1.5">
+            <div className="flex flex-wrap gap-1.5 mb-5">
               {site.tags.map((tag) => (
                 <span
                   key={tag}
@@ -241,6 +292,21 @@ function SiteCard({ site, index }: { site: (typeof sites)[number]; index: number
                 </span>
               ))}
             </div>
+
+            {/* copy prompt button */}
+            <button
+              type="button"
+              onClick={copyPrompt}
+              className="w-full py-2.5 text-[10px] tracking-[0.22em] uppercase rounded-full transition-all duration-300 cursor-pointer"
+              style={{
+                fontFamily: theme.fontBody,
+                color: copied ? '#1a0033' : theme.accent,
+                background: copied ? theme.accent : 'transparent',
+                border: `1px solid ${theme.accent}`,
+              }}
+            >
+              {copied ? '✓ 복사됨' : '⧉ 프롬프트 복사'}
+            </button>
           </div>
 
           <div
@@ -278,7 +344,7 @@ export default function Landing() {
       setPressed(true)
       const id = burstId.current++
       setBursts((b) => [...b, { id, x: e.clientX, y: e.clientY }])
-      window.setTimeout(() => setBursts((b) => b.filter((it) => it.id !== id)), 700)
+      window.setTimeout(() => setBursts((b) => b.filter((it) => it.id !== id)), 1100)
     }
     const up = () => setPressed(false)
     window.addEventListener('mousemove', onMove)

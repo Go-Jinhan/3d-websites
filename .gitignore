@@ -12,6 +12,8 @@ dist
 dist-ssr
 *.local
 
+AI_GUIDE/
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
