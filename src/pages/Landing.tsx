@@ -328,6 +328,7 @@ export default function Landing() {
   const [pressed, setPressed] = useState(false)
   const [bursts, setBursts] = useState<{ id: number; x: number; y: number }[]>([])
   const burstId = useRef(0)
+  const burstInterval = useRef<number | null>(null)
 
   useEffect(() => {
     document.body.style.background = theme.pageBg
@@ -340,21 +341,39 @@ export default function Landing() {
       nx.set((e.clientX / window.innerWidth - 0.5) * 2)
       ny.set((e.clientY / window.innerHeight - 0.5) * 2)
     }
-    const down = (e: MouseEvent) => {
-      setPressed(true)
+    const spawnBurst = (bx: number, by: number) => {
       const id = burstId.current++
-      setBursts((b) => [...b, { id, x: e.clientX, y: e.clientY }])
+      setBursts((b) => [...b, { id, x: bx, y: by }])
       window.setTimeout(() => setBursts((b) => b.filter((it) => it.id !== id)), 1100)
     }
-    const up = () => setPressed(false)
+    const down = (e: MouseEvent) => {
+      setPressed(true)
+      spawnBurst(e.clientX, e.clientY)
+      // keep bursting at the current cursor position while held down
+      if (burstInterval.current === null) {
+        burstInterval.current = window.setInterval(() => {
+          spawnBurst(px.get(), py.get())
+        }, 180)
+      }
+    }
+    const stop = () => {
+      setPressed(false)
+      if (burstInterval.current !== null) {
+        clearInterval(burstInterval.current)
+        burstInterval.current = null
+      }
+    }
     window.addEventListener('mousemove', onMove)
     window.addEventListener('mousedown', down)
-    window.addEventListener('mouseup', up)
+    window.addEventListener('mouseup', stop)
+    window.addEventListener('blur', stop)
     return () => {
       document.body.style.background = ''
       window.removeEventListener('mousemove', onMove)
       window.removeEventListener('mousedown', down)
-      window.removeEventListener('mouseup', up)
+      window.removeEventListener('mouseup', stop)
+      window.removeEventListener('blur', stop)
+      if (burstInterval.current !== null) clearInterval(burstInterval.current)
     }
   }, [px, py, nx, ny])
 
